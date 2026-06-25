@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AgroShield – AI-Powered Smart Farming Platform</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Global Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Offline status indicator banner -->
+  <div id="offline-banner" class="offline-banner-indicator">Offline Mode Active (Using Cached Sensor Data)</div>
+
+  <!-- Device Frame Simulator (Centers PWA on Desktop, invisible on Mobile viewports) -->
+  <div class="device-wrapper">
+    
+    <!-- Mobile Status Bar Simulation -->
+    <div class="device-status-bar">
+      <div class="status-time" id="status-time">09:41</div>
+      <div class="status-icons">
+        <i class="fas fa-wifi" id="status-wifi-icon"></i>
+        <i class="fas fa-signal" id="status-signal-icon"></i>
+        <i class="fas fa-battery-three-quarters" id="status-battery-icon"></i>
+      </div>
+    </div>
+
+    <!-- ONBOARDING SCREEN 1: WELCOME -->
+    <div id="screen-welcome" class="app-screen active">
+      <div class="screen-container onboarding-screen">
+        <div class="onboarding-header">
+          <div class="onboarding-logo">
+            <i class="fas fa-shield-halved"></i>
+          </div>
+          <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--primary-color);">AgroShield</h1>
+          <p data-translate="tagline" style="font-weight: 600; margin-top: 4px; color: var(--secondary-color);">AI Smart Farming Assistant</p>
+        </div>
+
+        <div class="illustration-card">
+          <div style="font-size: 1.1rem; font-weight: 800; margin-bottom: 12px;">AgroShield v2.0</div>
+          <div style="font-size: 0.9rem; line-height: 1.5;">
+            <p><i class="fas fa-chevron-right" style="font-size: 0.75rem;"></i> <span data-translate="desc1">Monitor crops.</span></p>
+            <p><i class="fas fa-chevron-right" style="font-size: 0.75rem;"></i> <span data-translate="desc2">Save water.</span></p>
+            <p><i class="fas fa-chevron-right" style="font-size: 0.75rem;"></i> <span data-translate="desc3">Reduce costs.</span></p>
+            <p><i class="fas fa-chevron-right" style="font-size: 0.75rem;"></i> <span data-translate="desc4">Improve yield.</span></p>
+          </div>
+          <div class="illustration-features">
+            <span class="feature-tag"><i class="fas fa-microchip"></i> IoT Sync</span>
+            <span class="feature-tag"><i class="fas fa-brain"></i> AI Advice</span>
+            <span class="feature-tag"><i class="fas fa-wifi-slash"></i> Offline Mode</span>
+            <span class="feature-tag"><i class="fas fa-language"></i> 22+ Langs</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <button class="btn btn-secondary" onclick="openLanguageSelectModal()">
+              <i class="fas fa-globe"></i> <span data-translate="choose_lang">Choose Language</span>
+            </button>
+          </div>
+          <button class="btn btn-primary" onclick="goToOnboardingStep(2)">
+            <span data-translate="get_started">Get Started</span> <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ONBOARDING SCREEN 2: FARMER PROFILE -->
+    <div id="screen-profile-setup" class="app-screen">
+      <div class="screen-container onboarding-screen">
+        <div style="width: 100%;">
+          <div class="onboarding-progress">
+            <span class="progress-dot active"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+          </div>
+          <h2 data-translate="farmer_profile" style="margin-top: 24px; font-weight: 800; text-align: center;">Tell Us About You</h2>
+          
+          <div style="margin-top: 24px;">
+            <div class="form-group">
+              <label class="form-label" data-translate="farmer_name">Farmer Name</label>
+              <input type="text" id="setup-farmer-name" class="form-control" placeholder="Enter your name" value="Rajesh Patel">
+            </div>
+
+            <div class="options-grid" style="margin-bottom: 16px;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" data-translate="state">State</label>
+                <select id="setup-state" class="form-control" onchange="populateDistricts()">
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Punjab">Punjab</option>
+                  <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" data-translate="district">District</label>
+                <select id="setup-district" class="form-control">
+                  <!-- Loaded via JS -->
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-translate="exp_level">Experience Level</label>
+              <div class="options-grid">
+                <button class="option-btn selected" id="exp-beginner" onclick="selectExperience('Beginner')">
+                  <i class="fas fa-seedling"></i> <span data-translate="beginner">Beginner</span>
+                </button>
+                <button class="option-btn" id="exp-intermediate" onclick="selectExperience('Intermediate')">
+                  <i class="fas fa-tree"></i> <span data-translate="intermediate">Intermediate</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <div class="options-grid" style="grid-template-columns: 1fr;">
+                <button class="option-btn" id="exp-advanced" onclick="selectExperience('Advanced')">
+                  <i class="fas fa-wheat-awn"></i> <span data-translate="advanced">Advanced (Experienced)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goToOnboardingStep(3)">
+          <span data-translate="continue">Continue</span> <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ONBOARDING SCREEN 3: FARM SETUP -->
+    <div id="screen-farm-setup" class="app-screen">
+      <div class="screen-container onboarding-screen">
+        <div style="width: 100%;">
+          <div class="onboarding-progress">
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+          </div>
+          <h2 data-translate="farm_setup" style="margin-top: 24px; font-weight: 800; text-align: center;">Your Farm</h2>
+
+          <div style="margin-top: 24px;">
+            <div class="form-group">
+              <label class="form-label" data-translate="farm_size">Farm Size (in Acres)</label>
+              <input type="number" id="setup-farm-size" class="form-control" value="5" min="1" max="100">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-translate="irrigation_type">Irrigation Type</label>
+              <div class="options-grid">
+                <button class="option-btn selected" id="irr-drip" onclick="selectIrrigation('Drip')">
+                  <i class="fas fa-faucet-drip"></i> <span data-translate="drip">Drip</span>
+                </button>
+                <button class="option-btn" id="irr-sprinkler" onclick="selectIrrigation('Sprinkler')">
+                  <i class="fas fa-shower"></i> <span data-translate="sprinkler">Sprinkler</span>
+                </button>
+              </div>
+              <div class="options-grid" style="margin-top: 10px;">
+                <button class="option-btn" id="irr-flood" onclick="selectIrrigation('Flood')">
+                  <i class="fas fa-water"></i> <span data-translate="flood">Flood</span>
+                </button>
+                <button class="option-btn" id="irr-manual" onclick="selectIrrigation('Manual')">
+                  <i class="fas fa-bucket"></i> <span data-translate="manual">Manual</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="app-card" style="background-color: rgba(25, 118, 210, 0.04); border-color: rgba(25, 118, 210, 0.15); margin-top: 20px;">
+              <div class="card-icon-label" style="color: var(--secondary-color);">
+                <i class="fas fa-lightbulb" style="color: var(--secondary-color);"></i> Smart Irrigation Tip
+              </div>
+              <p id="irrigation-tip-text" style="font-size: 0.8rem; line-height: 1.4; margin-top: 6px; color: var(--text-color);">
+                Drip irrigation saves up to 60% water compared to flood irrigation, reducing root diseases and fertilizers washouts.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goToOnboardingStep(4)">
+          <span data-translate="continue">Continue</span> <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ONBOARDING SCREEN 4: CROP SETUP -->
+    <div id="screen-crop-setup" class="app-screen">
+      <div class="screen-container onboarding-screen">
+        <div style="width: 100%;">
+          <div class="onboarding-progress">
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+          </div>
+          <h2 data-translate="select_crops" style="margin-top: 24px; font-weight: 800; text-align: center;">Select Crops</h2>
+
+          <div class="form-group" style="margin-top: 16px;">
+            <div style="position: relative;">
+              <input type="text" id="crop-search-input" class="form-control" data-translate-placeholder="search_crops" placeholder="Search crops..." oninput="filterCropSelectionList()" style="padding-left: 38px;">
+              <i class="fas fa-search" style="position: absolute; left: 14px; top: 15px; color: var(--text-muted);"></i>
+            </div>
+          </div>
+
+          <div style="max-height: 250px; overflow-y: auto; margin-bottom: 12px;" id="crop-selection-list">
+            <!-- Loaded dynamically in app.js -->
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="custom-crop-input" class="form-control" placeholder="Enter custom crop name" style="flex: 1;">
+              <button class="btn btn-secondary" onclick="addCustomCropItem()" style="width: auto; padding: 12px 16px;">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goToOnboardingStep(5)">
+          <span data-translate="continue">Continue</span> <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ONBOARDING SCREEN 5: ACCESSIBILITY PREFERENCES -->
+    <div id="screen-accessibility-setup" class="app-screen">
+      <div class="screen-container onboarding-screen">
+        <div style="width: 100%;">
+          <div class="onboarding-progress">
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+          </div>
+          <h2 data-translate="accessibility" style="margin-top: 24px; font-weight: 800; text-align: center;">Accessibility</h2>
+
+          <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 12px;">
+            <div class="app-card" style="margin-bottom: 0; display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <strong data-translate="large_text">Large Text Mode</strong>
+                <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Easier readability for elderly eyes</p>
+              </div>
+              <input type="checkbox" id="toggle-large-text" onchange="toggleLargeTextSetting(this.checked)" style="width: 22px; height: 22px; cursor: pointer;">
+            </div>
+
+            <div class="app-card" style="margin-bottom: 0; display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <strong data-translate="high_contrast">High Contrast Mode</strong>
+                <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Maximum contrast layout</p>
+              </div>
+              <input type="checkbox" id="toggle-high-contrast" onchange="toggleHighContrastSetting(this.checked)" style="width: 22px; height: 22px; cursor: pointer;">
+            </div>
+
+            <div class="app-card" style="margin-bottom: 0; display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <strong data-translate="voice_nav">Voice Navigation</strong>
+                <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Simulated voice control controls</p>
+              </div>
+              <input type="checkbox" id="toggle-voice-nav" style="width: 22px; height: 22px; cursor: pointer;">
+            </div>
+
+            <div class="app-card" style="margin-bottom: 0; display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <strong data-translate="offline_mode">Offline Sync Mode</strong>
+                <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Reduce data consumption in fields</p>
+              </div>
+              <input type="checkbox" id="toggle-offline-mode" onchange="toggleOfflineModeSetting(this.checked)" style="width: 22px; height: 22px; cursor: pointer;">
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goToOnboardingStep(6)">
+          <span data-translate="continue">Continue</span> <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ONBOARDING SCREEN 6: DEVICE CONNECTION -->
+    <div id="screen-device-setup" class="app-screen">
+      <div class="screen-container onboarding-screen">
+        <div style="width: 100%;">
+          <div class="onboarding-progress">
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot"></span>
+          </div>
+          <h2 data-translate="connect_device" style="margin-top: 24px; font-weight: 800; text-align: center;">Connect AgroShield Device</h2>
+
+          <div style="margin-top: 24px;">
+            <div class="options-grid" style="margin-bottom: 16px;">
+              <button class="option-btn selected" id="conn-bluetooth" onclick="selectConnectionType('bluetooth')">
+                <i class="fab fa-bluetooth"></i> Bluetooth
+              </button>
+              <button class="option-btn" id="conn-usb" onclick="selectConnectionType('usb')">
+                <i class="fas fa-usb"></i> USB OTG
+              </button>
+            </div>
+
+            <!-- Device Discovery panel -->
+            <div id="device-sync-panel" class="app-card" style="text-align: center; padding: 24px 16px;">
+              <i class="fas fa-rotate" id="sync-spinner-icon" style="font-size: 2.2rem; color: var(--primary-color); margin-bottom: 12px;"></i>
+              <div id="device-discovery-status" style="font-weight: 700;">Searching for AgroShield devices...</div>
+              
+              <div id="device-progress-bar-container" style="width: 100%; height: 6px; background-color: var(--border-color); border-radius: 10px; margin: 16px 0; display: none; overflow: hidden;">
+                <div id="device-progress-bar" style="width: 0%; height: 100%; background: var(--accent-gradient); border-radius: 10px; transition: width 0.2s;"></div>
+              </div>
+
+              <div id="discovered-devices-list" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+                <!-- Filled in via JS -->
+              </div>
+            </div>
+
+            <div class="app-card">
+              <strong data-translate="trouble">Troubleshooting</strong>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;" id="device-trouble-tip">
+                Ensure device power switch is ON. The green LED indicator should flash rapidly.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="device-setup-continue-btn" onclick="goToOnboardingStep(7)" disabled style="opacity: 0.6;">
+          <span data-translate="continue">Continue</span> <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ONBOARDING SCREEN 7: READY SCREEN -->
+    <div id="screen-ready-setup" class="app-screen">
+      <div class="screen-container onboarding-screen">
+        <div style="width: 100%;">
+          <div class="onboarding-progress">
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+            <span class="progress-dot active"></span>
+          </div>
+          <h2 data-translate="ready_title" style="margin-top: 24px; font-weight: 800; text-align: center;">Your Farm Profile Is Ready</h2>
+          
+          <div style="margin-top: 32px; text-align: center;">
+            <div style="width: 120px; height: 120px; border-radius: 50%; background: rgba(30, 122, 52, 0.08); border: 4px solid var(--primary-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto;">
+              <i class="fas fa-circle-check" style="font-size: 4rem; color: var(--primary-color);"></i>
+            </div>
+            
+            <div class="app-card" style="background-color: var(--card-bg); text-align: left;">
+              <strong style="color: var(--primary-color); display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
+                <i class="fas fa-brain"></i> AI Farm Summary
+              </strong>
+              <p id="ready-summary-text" style="font-size: 0.85rem; line-height: 1.5; margin-top: 8px; color: var(--text-color);">
+                "Your farm looks healthy. Drip irrigation calibrated. Crop parameters set for Rice, Wheat. Ready to analyze NPK status and weather alerts."
+              </p>
+            </div>
+
+            <div class="app-card" style="display: flex; justify-content: space-between; align-items: center;">
+              <span data-translate="confidence" style="font-weight: 600; font-size: 0.85rem;">AI Confidence Score</span>
+              <strong style="color: var(--primary-color); font-size: 1.25rem;">92%</strong>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="completeOnboardingFlow()">
+          <span data-translate="go_dashboard">Go To Dashboard</span> <i class="fas fa-house"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER: CONTENT PAGES -->
+    <div id="main-app-layout" style="display: none; flex: 1; flex-direction: column; overflow: hidden; height: 100%;">
+      
+      <!-- Sticky Navigation Header -->
+      <header class="app-header">
+        <div class="header-brand">
+          <div class="header-logo-icon">
+            <i class="fas fa-shield-halved"></i>
+          </div>
+          <div>
+            <h1 class="header-title">AgroShield</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="header-btn" onclick="toggleVoiceAssistantOverlay(true)">
+            <i class="fas fa-microphone"></i>
+          </button>
+          <button class="header-btn" onclick="toggleSOSOverlay(true)" style="background-color: rgba(211, 47, 47, 0.1); color: var(--danger-color);">
+            <strong style="font-size: 0.72rem; font-weight: 800;">SOS</strong>
+          </button>
+          <button class="header-btn" onclick="openLanguageSelectModal()">
+            <i class="fas fa-globe"></i>
+          </button>
+          <div class="header-btn" onclick="navigateToScreen('profile-page')">
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE 1: HOME DASHBOARD -->
+      <div id="screen-dashboard-page" class="app-screen">
+        <div class="screen-container">
+          
+          <!-- Greeting Row -->
+          <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <div class="dashboard-greeting" id="dashboard-user-greeting">Namaste, Rajesh!</div>
+              <p style="font-size: 0.75rem; color: var(--text-muted);"><i class="fas fa-location-dot"></i> Anand, Gujarat</p>
+            </div>
+            <!-- Interactive quick weather pill -->
+            <div style="background-color: var(--card-bg); padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; align-items: center; gap: 8px; cursor: pointer;" onclick="document.getElementById('weather-detail-section').scrollIntoView({behavior: 'smooth'})">
+              <i class="fas fa-sun" style="color: #FFB300;"></i>
+              <div>
+                <strong style="font-size: 0.85rem; display: block;">32°C</strong>
+                <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">Sunny</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Daily Summary Card -->
+          <div class="ai-summary-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <h3 style="font-size: 1.05rem; display: flex; align-items: center; gap: 6px;">
+                <i class="fas fa-brain"></i> <span data-translate="ai_summary">AI Daily Summary</span>
+              </h3>
+              <span class="card-badge" style="background-color: rgba(255, 255, 255, 0.25); color: white;" id="dashboard-confidence-display">Confidence: 94%</span>
+            </div>
+            <p id="dashboard-ai-summary-text">
+              Crop growth index is optimal. Soil moisture in Rice fields is 42% - no watering needed today. High temperature expected at 2:00 PM (35°C), monitor water requirement for tomorrow.
+            </p>
+            <div style="border-top: 1.5px solid rgba(255, 255, 255, 0.15); padding-top: 10px; margin-top: 8px; display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 0.75rem; font-weight: 700;"><i class="fas fa-circle-exclamation"></i> Today's Action: Skip Sunday Watering</span>
+              <button class="btn btn-secondary" onclick="navigateToScreen('ai-page')" style="width: auto; padding: 6px 12px; font-size: 0.72rem; border-radius: 8px; color: var(--primary-color);">
+                Ask AI Advisor
+              </button>
+            </div>
+          </div>
+
+          <!-- Farm Health Score Cards Grid -->
+          <div class="dashboard-health-grid">
+            <div class="health-stat-card moisture-stat">
+              <span class="stat-header">Soil Moisture</span>
+              <div class="stat-value" id="dash-moisture-val">42%</div>
+              <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">Optimal (35-45)</span>
+            </div>
+            <div class="health-stat-card health-stat">
+              <span class="stat-header">Farm Health</span>
+              <div class="stat-value" id="dash-health-val">92%</div>
+              <span style="font-size: 0.65rem; color: var(--primary-color); font-weight: 700;">Excellent</span>
+            </div>
+          </div>
+          <div class="dashboard-health-grid">
+            <div class="health-stat-card water-stat">
+              <span class="stat-header">Water Saved</span>
+              <div class="stat-value" id="dash-water-val">84k L</div>
+              <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">This Season</span>
+            </div>
+            <div class="health-stat-card soil-stat">
+              <span class="stat-header">NPK Status</span>
+              <div class="stat-value" id="dash-soil-val">Good</div>
+              <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">pH balanced (6.8)</span>
+            </div>
+          </div>
+
+          <!-- Risk Indicators -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <span class="card-icon-label"><i class="fas fa-triangle-exclamation"></i> Risk Indicators</span>
+            </div>
+            <div class="risk-indicator-row">
+              <div class="risk-pill">
+                <span>Weather</span>
+                <span class="risk-level-circle risk-low">L</span>
+              </div>
+              <div class="risk-pill">
+                <span>Pest</span>
+                <span class="risk-level-circle risk-med">M</span>
+              </div>
+              <div class="risk-pill">
+                <span>Disease</span>
+                <span class="risk-level-circle risk-low">L</span>
+              </div>
+              <div class="risk-pill">
+                <span>Overall</span>
+                <strong style="color: var(--primary-color); font-size: 0.9rem;">Low</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions Grid -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <span class="card-icon-label" data-translate="quick_actions"><i class="fas fa-bolt"></i> Quick Actions</span>
+            </div>
+            <div class="actions-grid">
+              <div class="action-circle-btn" onclick="navigateToScreen('scanner-page')">
+                <div class="action-icon"><i class="fas fa-camera"></i></div>
+                <div class="action-label" data-translate="disease_scan">Disease Scan</div>
+              </div>
+              <div class="action-circle-btn" onclick="document.getElementById('weather-detail-section').scrollIntoView({behavior: 'smooth'})">
+                <div class="action-icon"><i class="fas fa-cloud-sun-rain"></i></div>
+                <div class="action-label" data-translate="weather">Weather</div>
+              </div>
+              <div class="action-circle-btn" onclick="navigateToScreen('ai-page')">
+                <div class="action-icon"><i class="fas fa-brain"></i></div>
+                <div class="action-label" data-translate="ai_advisor">AI Advisor</div>
+              </div>
+              <div class="action-circle-btn" onclick="navigateToScreen('crop-detail-page')">
+                <div class="action-icon"><i class="fas fa-wheat-awn"></i></div>
+                <div class="action-label" data-translate="crops">Crops</div>
+              </div>
+            </div>
+            
+            <div class="actions-grid" style="margin-bottom: 0;">
+              <div class="action-circle-btn" onclick="openMandiModal()">
+                <div class="action-icon"><i class="fas fa-store"></i></div>
+                <div class="action-label" data-translate="mandi_prices">Mandi Prices</div>
+              </div>
+              <div class="action-circle-btn" onclick="openSchemesModal()">
+                <div class="action-icon"><i class="fas fa-clipboard-list"></i></div>
+                <div class="action-label" data-translate="schemes">Govt Schemes</div>
+              </div>
+              <div class="action-circle-btn" onclick="toggleSOSOverlay(true)">
+                <div class="action-icon" style="color: var(--danger-color); border-color: rgba(211, 47, 47, 0.2);"><i class="fas fa-hand-holding-hand"></i></div>
+                <div class="action-label" data-translate="emergency">SOS Alert</div>
+              </div>
+              <div class="action-circle-btn" onclick="navigateToScreen('settings-page')">
+                <div class="action-icon"><i class="fas fa-sliders"></i></div>
+                <div class="action-label" data-translate="settings">Settings</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Active Crop Cards (Horizontal scroll) -->
+          <div class="card-title-row">
+            <span class="card-icon-label"><i class="fas fa-leaf"></i> Active Crops</span>
+            <button class="btn btn-secondary" onclick="navigateToScreen('crop-detail-page')" style="width: auto; padding: 4px 8px; font-size: 0.72rem; border-radius: 6px;">Manage</button>
+          </div>
+          <div class="crop-card-container" id="dashboard-active-crops-list">
+            <!-- Loaded dynamically in app.js -->
+          </div>
+
+          <!-- Alerts panel -->
+          <div class="app-card" id="dashboard-alerts">
+            <div class="card-title-row">
+              <span class="card-icon-label" style="color: var(--danger-color);"><i class="fas fa-bell" style="color: var(--danger-color);"></i> Alerts & Warnings</span>
+              <span class="card-badge badge-danger">2 Active</span>
+            </div>
+            <div class="alert-row">
+              <i class="fas fa-droplet-slash" style="color: var(--danger-color); margin-top: 2px;"></i>
+              <div>
+                <strong data-translate="low_moisture" style="font-size: 0.8rem; display: block; color: var(--text-color);">Low Moisture Alert</strong>
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Sector C (Wheat) is below 35% soil moisture. Run sprinkler.</span>
+              </div>
+            </div>
+            <div class="alert-row warning">
+              <i class="fas fa-temperature-arrow-up" style="color: #FF9800; margin-top: 2px;"></i>
+              <div>
+                <strong data-translate="heat_wave" style="font-size: 0.8rem; display: block; color: var(--text-color);">Heat Wave Warning</strong>
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Temperatures expected to touch 40°C in Anand on Wednesday.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather Section with 7-day forecast -->
+          <div class="app-card" id="weather-detail-section">
+            <div class="card-title-row">
+              <span class="card-icon-label"><i class="fas fa-cloud-sun"></i> Weather details</span>
+              <span class="card-badge badge-info">Anand, Gujarat</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0;">
+              <div>
+                <span style="font-size: 2.2rem; font-weight: 800; color: var(--text-color);">32°C</span>
+                <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 4px;">Feels like 34°C</span>
+              </div>
+              <div style="text-align: right;">
+                <i class="fas fa-sun" style="font-size: 2rem; color: #FFB300;"></i>
+                <div style="font-weight: 700; font-size: 0.85rem; margin-top: 4px;">Sunny & Clear</div>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;">
+              <div class="risk-pill">
+                <span style="font-size: 0.65rem; color: var(--text-muted);">Rain Prob</span>
+                <strong style="font-size: 0.85rem;"><i class="fas fa-droplet" style="color: var(--secondary-color);"></i> 12%</strong>
+              </div>
+              <div class="risk-pill">
+                <span style="font-size: 0.65rem; color: var(--text-muted);">Humidity</span>
+                <strong style="font-size: 0.85rem;"><i class="fas fa-water" style="color: #4CAF50;"></i> 68%</strong>
+              </div>
+              <div class="risk-pill">
+                <span style="font-size: 0.65rem; color: var(--text-muted);">Wind</span>
+                <strong style="font-size: 0.85rem;"><i class="fas fa-wind" style="color: #90A4AE;"></i> 14 km/h</strong>
+              </div>
+            </div>
+            
+            <!-- 7-Day Forecast Grid -->
+            <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px;">
+              <strong style="font-size: 0.8rem; display: block; margin-bottom: 8px;">7-Day Forecast</strong>
+              <div style="display: flex; flex-direction: column; gap: 8px;" id="weather-forecast-list">
+                <!-- Filled in via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Impact Metrics -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <span class="card-icon-label"><i class="fas fa-award"></i> Farm Impact Metrics</span>
+            </div>
+            <div class="impact-grid">
+              <div class="impact-item">
+                <i class="fas fa-glass-water impact-icon" style="color: var(--secondary-color);"></i>
+                <div class="impact-info">
+                  <span class="impact-val" id="impact-water-val">84,200 L</span>
+                  <span class="impact-lbl" data-translate="saved_water">Water Saved</span>
+                </div>
+              </div>
+              <div class="impact-item">
+                <i class="fas fa-indian-rupee-sign impact-icon" style="color: var(--primary-color);"></i>
+                <div class="impact-info">
+                  <span class="impact-val" id="impact-money-val">₹14,500</span>
+                  <span class="impact-lbl" data-translate="saved_money">Money Saved</span>
+                </div>
+              </div>
+            </div>
+            <div class="impact-grid" style="margin-top: 10px;">
+              <div class="impact-item">
+                <i class="fas fa-chart-line-up impact-icon" style="color: #43A047;"></i>
+                <div class="impact-info">
+                  <span class="impact-val">+18%</span>
+                  <span class="impact-lbl" data-translate="yield_imp">Yield Improvement</span>
+                </div>
+              </div>
+              <div class="impact-item">
+                <i class="fas fa-leaf impact-icon" style="color: #E65100;"></i>
+                <div class="impact-info">
+                  <span class="impact-val">42 kg</span>
+                  <span class="impact-lbl" data-translate="carbon_red">Carbon Reduced</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Charts Section -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <span class="card-icon-label"><i class="fas fa-chart-simple"></i> Interactive Analytics Dashboard</span>
+            </div>
+            
+            <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;" id="chart-toggle-buttons">
+              <!-- Loaded dynamically via JS -->
+            </div>
+
+            <!-- Canvas wrapper for Chart.js -->
+            <div style="position: relative; height: 180px; width: 100%;">
+              <canvas id="moistureChart" class="chart-canvas-fallback"></canvas>
+              <canvas id="tempChart" class="chart-canvas-fallback" style="display: none;"></canvas>
+              <canvas id="waterChart" class="chart-canvas-fallback" style="display: none;"></canvas>
+              <canvas id="yieldChart" class="chart-canvas-fallback" style="display: none;"></canvas>
+            </div>
+          </div>
+
+          <!-- Device Section -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <span class="card-icon-label" data-translate="connect_device"><i class="fas fa-microchip"></i> Connect AgroShield Device</span>
+              <span class="card-badge badge-success" id="dash-device-badge">Connected</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <strong style="font-size: 0.9rem;" id="dash-device-name">AgroShield Smart Hub v2</strong>
+                <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">
+                  <span data-translate="last_sync">Last Sync</span>: <span id="dash-device-sync">Just Now</span>
+                </p>
+              </div>
+              <button class="btn btn-secondary" onclick="navigateToScreen('device-setup-screen')" style="width: auto; padding: 6px 12px; font-size: 0.75rem; border-radius: 8px;">
+                Manage Hub
+              </button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+              <div style="text-align: center;">
+                <i class="fas fa-battery-three-quarters" style="color: var(--primary-color);"></i>
+                <span style="font-size: 0.65rem; display: block; color: var(--text-muted); margin-top: 2px;">Battery</span>
+                <strong style="font-size: 0.8rem;" id="dash-device-battery">88%</strong>
+              </div>
+              <div style="text-align: center;">
+                <i class="fas fa-signal" style="color: var(--primary-color);"></i>
+                <span style="font-size: 0.65rem; display: block; color: var(--text-muted); margin-top: 2px;">Signal</span>
+                <strong style="font-size: 0.8rem;" id="dash-device-signal">Excellent</strong>
+              </div>
+              <div style="text-align: center;">
+                <i class="fas fa-rotate" style="color: var(--primary-color);"></i>
+                <span style="font-size: 0.65rem; display: block; color: var(--text-muted); margin-top: 2px;">Calibration</span>
+                <strong style="font-size: 0.8rem;" id="dash-device-calibration">Calibrated</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAGE 2: CROPSSCREEN / INTELLIGENCE -->
+      <div id="screen-crop-detail-page" class="app-screen">
+        <div class="screen-container">
+          
+          <div class="card-title-row">
+            <span class="card-icon-label" style="font-size: 1.15rem;"><i class="fas fa-wheat-awn"></i> Crop Intelligence</span>
+            <select id="crop-page-selector" class="form-control" style="width: auto; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; height: 30px;" onchange="loadCropDetailPage(this.value)">
+              <!-- Loaded via JS -->
+            </select>
+          </div>
+
+          <!-- Active growth stage timeline -->
+          <div class="app-card">
+            <strong style="font-size: 0.85rem; display: block; margin-bottom: 6px;">Active Growth Stage</strong>
+            <div class="growth-timeline" id="crop-growth-timeline">
+              <div class="stage-step completed" onclick="setGrowthStageIndex(0)">
+                <div class="stage-circle">S</div>
+                <div class="stage-name">Seedling</div>
+              </div>
+              <div class="stage-step active" onclick="setGrowthStageIndex(1)">
+                <div class="stage-circle">V</div>
+                <div class="stage-name">Vegetative</div>
+              </div>
+              <div class="stage-step" onclick="setGrowthStageIndex(2)">
+                <div class="stage-circle">F</div>
+                <div class="stage-name">Flowering</div>
+              </div>
+              <div class="stage-step" onclick="setGrowthStageIndex(3)">
+                <div class="stage-circle">Fr</div>
+                <div class="stage-name">Fruiting</div>
+              </div>
+              <div class="stage-step" onclick="setGrowthStageIndex(4)">
+                <div class="stage-circle">H</div>
+                <div class="stage-name">Harvest</div>
+              </div>
+            </div>
+            <div style="background-color: var(--bg-color); border-radius: var(--radius-sm); padding: 10px; font-size: 0.75rem; margin-top: 10px; border-left: 3px solid var(--primary-color);">
+              <span style="font-weight: 700; color: var(--primary-color); text-transform: uppercase;">Current stage advice</span>
+              <p id="crop-stage-advice-text" style="margin-top: 2px;">Your crop is currently developing leaves and roots. Ensure high soil moisture level (40-45%). Apply nitrogen booster urea.</p>
+            </div>
+          </div>
+
+          <!-- Smart Water Planner panel -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <span class="card-icon-label" data-translate="smart_water"><i class="fas fa-droplet"></i> Smart Water Planner</span>
+              <span class="card-badge badge-success" id="water-planner-score-badge">95% Efficiency</span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;">
+              <div style="background-color: var(--bg-color); border-radius: var(--radius-sm); padding: 10px;">
+                <span style="font-size: 0.65rem; color: var(--text-muted); display: block;">Liters Needed (Today)</span>
+                <strong style="font-size: 1.15rem; color: var(--secondary-color);" id="water-planner-liters">30,000 L</strong>
+              </div>
+              <div style="background-color: var(--bg-color); border-radius: var(--radius-sm); padding: 10px;">
+                <span style="font-size: 0.65rem; color: var(--text-muted); display: block;">Irrigation Schedule</span>
+                <strong style="font-size: 1.15rem; color: var(--text-color);" id="water-planner-frequency">Every 2 days</strong>
+              </div>
+            </div>
+
+            <div style="background-color: rgba(25, 118, 210, 0.05); border-radius: var(--radius-sm); padding: 10px; border: 1.5px dashed rgba(25, 118, 210, 0.15); font-size: 0.75rem; line-height: 1.4; color: var(--text-color);">
+              <i class="fas fa-circle-info" style="color: var(--secondary-color);"></i> <span id="water-planner-advice">Based on 12% rain probability and 42% moisture, skip watering today to conserve water and prevent root decay.</span>
+            </div>
+          </div>
+
+          <!-- Soil NPK Calibration Intelligence -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <span class="card-icon-label" data-translate="soil_intel"><i class="fas fa-flask"></i> Soil NPK Intelligence</span>
+              <span class="card-badge badge-info" id="soil-health-rating-badge">Optimal (85/100)</span>
+            </div>
+            <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 16px;">
+              Calibrate NPK slider levels (mg/kg) to simulate laboratory test suggestions.
+            </p>
+
+            <div class="npk-slider-group">
+              <div class="slider-row">
+                <span class="slider-label" style="color: #E53935;">N</span>
+                <input type="range" class="slider-bar" id="npk-n-slider" min="10" max="100" value="45" oninput="updateSoilIntelligenceCalcs()">
+                <span class="slider-value-display" id="npk-n-val">45</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label" style="color: #FFB300;">P</span>
+                <input type="range" class="slider-bar" id="npk-p-slider" min="10" max="100" value="32" oninput="updateSoilIntelligenceCalcs()">
+                <span class="slider-value-display" id="npk-p-val">32</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label" style="color: #1E88E5;">K</span>
+                <input type="range" class="slider-bar" id="npk-k-slider" min="10" max="100" value="55" oninput="updateSoilIntelligenceCalcs()">
+                <span class="slider-value-display" id="npk-k-val">55</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label" style="color: #8E24AA;">pH</span>
+                <input type="range" class="slider-bar" id="npk-ph-slider" min="4" max="10" step="0.1" value="6.8" oninput="updateSoilIntelligenceCalcs()">
+                <span class="slider-value-display" id="npk-ph-val">6.8</span>
+              </div>
+            </div>
+
+            <!-- NPK Analysis Results box -->
+            <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 16px;" id="soil-recommendation-box">
+              <strong style="font-size: 0.8rem; display: block; margin-bottom: 6px;">AI Soil Improvement Plan</strong>
+              <div style="font-size: 0.75rem; color: var(--text-muted);" id="soil-npk-advices-list">
+                <!-- Loaded via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Yield Predictor Simulator -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <span class="card-icon-label"><i class="fas fa-arrow-trend-up"></i> AI Yield Predictor</span>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label" style="font-size: 0.72rem; margin-bottom: 4px;">Pesticides Spray Frequency</label>
+              <div style="display: flex; gap: 8px;">
+                <button class="option-btn selected" id="pest-freq-low" onclick="selectPestFrequency('low')" style="flex: 1; padding: 6px 0; font-size: 0.75rem; border-radius: 6px;">Minimal (Organic)</button>
+                <button class="option-btn" id="pest-freq-mid" onclick="selectPestFrequency('medium')" style="flex: 1; padding: 6px 0; font-size: 0.75rem; border-radius: 6px;">Standard</button>
+                <button class="option-btn" id="pest-freq-high" onclick="selectPestFrequency('high')" style="flex: 1; padding: 6px 0; font-size: 0.75rem; border-radius: 6px;">High (Intensive)</button>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-color); border-radius: var(--radius-sm); padding: 12px; border-left: 3px solid var(--secondary-color);">
+              <div>
+                <span style="font-size: 0.65rem; color: var(--text-muted); display: block;">Predicted Season Yield</span>
+                <strong style="font-size: 1.1rem; color: var(--text-color);" id="yield-predict-val">5.2 Tons / Acre</strong>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 0.65rem; color: var(--text-muted); display: block;">Confidence</span>
+                <strong style="font-size: 0.95rem; color: var(--primary-color);">94%</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAGE 3: AI ADVISOR SCREEN -->
+      <div id="screen-ai-page" class="app-screen">
+        <div class="screen-container" style="padding-bottom: 24px;">
+          
+          <div class="chat-window">
+            
+            <!-- Chat Head Title -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+              <div>
+                <strong style="font-size: 1.05rem;" data-translate="ai_advisor">AI Advisor</strong>
+                <span style="font-size: 0.7rem; color: var(--primary-color); display: block; font-weight: 700;">
+                  <i class="fas fa-circle" style="font-size: 0.5rem;"></i> Active Regional Assistant
+                </span>
+              </div>
+              <button class="btn btn-secondary" onclick="clearChatHistory()" style="width: auto; padding: 4px 8px; font-size: 0.7rem; border-radius: 6px;">
+                Clear Logs
+              </button>
+            </div>
+
+            <!-- Scrollable Chat Area -->
+            <div class="chat-history" id="chat-history-box">
+              <!-- Loaded dynamically in ai.js / app.js -->
+            </div>
+
+            <!-- Suggested prompts container -->
+            <div style="margin: 8px 0;">
+              <span style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Quick Queries</span>
+              <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;" id="chat-prompt-chips">
+                <!-- Loaded via JS -->
+              </div>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="chat-input-row">
+              <button class="chat-mic-btn" onclick="toggleVoiceAssistantOverlay(true)">
+                <i class="fas fa-microphone"></i>
+              </button>
+              <input type="text" id="chat-input" class="chat-input" placeholder="Type a farming query..." onkeydown="if(event.key === 'Enter') sendMessage()">
+              <button class="chat-send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAGE 4: HISTORY LOGS SCREEN -->
+      <div id="screen-history-page" class="app-screen">
+        <div class="screen-container">
+          
+          <div class="card-title-row">
+            <span class="card-icon-label" style="font-size: 1.15rem;"><i class="fas fa-clock-rotate-left"></i> Farm History Logs</span>
+            <button class="btn btn-secondary" onclick="exportHistoryLogsReport()" style="width: auto; padding: 4px 8px; font-size: 0.75rem; border-radius: 6px;">
+              <i class="fas fa-file-export"></i> Export PDF
+            </button>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="app-card">
+            <div class="form-group">
+              <div style="position: relative;">
+                <input type="text" id="history-search-input" class="form-control" placeholder="Search logs..." oninput="filterHistoryLogs()" style="padding-left: 36px;">
+                <i class="fas fa-search" style="position: absolute; left: 14px; top: 15px; color: var(--text-muted);"></i>
+              </div>
+            </div>
+            
+            <!-- Timeline filters -->
+            <div style="display: flex; gap: 6px; overflow-x: auto;">
+              <button class="option-btn selected" id="filter-history-all" onclick="filterHistoryTimeline('all')" style="padding: 6px 12px; font-size: 0.72rem; border-radius: 30px;">All</button>
+              <button class="option-btn" id="filter-history-today" onclick="filterHistoryTimeline('today')" style="padding: 6px 12px; font-size: 0.72rem; border-radius: 30px;">Today</button>
+              <button class="option-btn" id="filter-history-7days" onclick="filterHistoryTimeline('7days')" style="padding: 6px 12px; font-size: 0.72rem; border-radius: 30px;">7 Days</button>
+              <button class="option-btn" id="filter-history-30days" onclick="filterHistoryTimeline('30days')" style="padding: 6px 12px; font-size: 0.72rem; border-radius: 30px;">30 Days</button>
+            </div>
+          </div>
+
+          <!-- History Timeline UI list -->
+          <div style="display: flex; flex-direction: column; gap: 10px;" id="history-timeline-list">
+            <!-- Loaded dynamically in app.js -->
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAGE 5: FARMER PROFILE DETAILS -->
+      <div id="screen-profile-page" class="app-screen">
+        <div class="screen-container">
+          
+          <div class="card-title-row">
+            <span class="card-icon-label" style="font-size: 1.15rem;"><i class="fas fa-user-gear"></i> Farmer Profile</span>
+          </div>
+
+          <!-- Farmer Details Card -->
+          <div class="app-card" style="text-align: center; padding: 24px 16px;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--accent-gradient); color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 12px auto; font-weight: 700; box-shadow: var(--shadow-sm);" id="profile-avatar-letters">
+              RP
+            </div>
+            <h3 id="profile-user-name" style="font-size: 1.25rem; font-weight: 800;">Rajesh Patel</h3>
+            <p id="profile-user-location" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;"><i class="fas fa-location-dot"></i> Gujarat, Anand</p>
+            
+            <div style="display: flex; justify-content: center; gap: 6px; margin-top: 12px;" id="profile-badges-list">
+              <span class="card-badge badge-achievement"><i class="fas fa-award"></i> Water Saver Gold</span>
+              <span class="card-badge badge-success"><i class="fas fa-shield-halved"></i> Verified Device</span>
+            </div>
+          </div>
+
+          <!-- Farm specs summary -->
+          <div class="app-card">
+            <div class="card-title-row">
+              <strong style="font-size: 0.9rem;">Farm & Irrigation Details</strong>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 6px;">
+              <div style="background-color: var(--bg-color); border-radius: var(--radius-sm); padding: 10px;">
+                <span style="font-size: 0.65rem; color: var(--text-muted); display: block;">Total Farm Size</span>
+                <strong style="font-size: 0.9rem;" id="profile-farm-size">5 Acres</strong>
+              </div>
+              <div style="background-color: var(--bg-color); border-radius: var(--radius-sm); padding: 10px;">
+                <span style="font-size: 0.65rem; color: var(--text-muted); display: block;">Irrigation Method</span>
+                <strong style="font-size: 0.9rem;" id="profile-irr-method">Drip Irrigation</strong>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px;">
+              <div style="background-color: var(--bg-color); border-radius: var(--radius-sm); padding: 10px;">
+                <span style="font-size: 0.65rem; color: var(--text-muted); display: block;">Registered Crops</span>
+                <strong style="font-size: 0.85rem;" id="profile-registered-crops-list">Rice, Wheat</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Shortcuts -->
+          <div class="app-card interactive" onclick="navigateToScreen('settings-page')">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <i class="fas fa-gear" style="font-size: 1.2rem; color: var(--primary-color);"></i>
+                <div>
+                  <strong style="font-size: 0.9rem; display: block;">Application Settings</strong>
+                  <span style="font-size: 0.72rem; color: var(--text-muted);">Adjust language, accessibility, biometric logs</span>
+                </div>
+              </div>
+              <i class="fas fa-chevron-right" style="color: var(--text-muted);"></i>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAGE 6: SYSTEM SETTINGS -->
+      <div id="screen-settings-page" class="app-screen">
+        <div class="screen-container">
+          
+          <div class="card-title-row">
+            <span class="card-icon-label" style="font-size: 1.15rem;"><i class="fas fa-gears"></i> System Settings</span>
+          </div>
+
+          <!-- Language Settings -->
+          <div class="app-card">
+            <strong style="font-size: 0.85rem; display: block; margin-bottom: 12px;"><i class="fas fa-globe"></i> App Language Selection</strong>
+            <button class="btn btn-secondary" onclick="openLanguageSelectModal()">
+              <span id="settings-lang-button-text">Selected Language: English</span> <i class="fas fa-chevron-down" style="font-size: 0.8rem; margin-left: 6px;"></i>
+            </button>
+          </div>
+
+          <!-- Accessibility Settings panel -->
+          <div class="app-card">
+            <strong style="font-size: 0.85rem; display: block; margin-bottom: 12px;"><i class="fas fa-universal-access"></i> Accessibility Features</strong>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <strong style="font-size: 0.85rem;">Large Text Mode</strong>
+                  <span style="font-size: 0.7rem; color: var(--text-muted); display: block;">Increases system UI typography sizes</span>
+                </div>
+                <input type="checkbox" id="settings-large-text" onchange="toggleLargeTextSetting(this.checked)" style="width: 20px; height: 20px;">
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                <div>
+                  <strong style="font-size: 0.85rem;">High Contrast Colors</strong>
+                  <span style="font-size: 0.7rem; color: var(--text-muted); display: block;">Increases UI colors contrast ratio</span>
+                </div>
+                <input type="checkbox" id="settings-high-contrast" onchange="toggleHighContrastSetting(this.checked)" style="width: 20px; height: 20px;">
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                <div>
+                  <strong style="font-size: 0.85rem;">Dark Theme</strong>
+                  <span style="font-size: 0.7rem; color: var(--text-muted); display: block;">Easier screen reading in low light</span>
+                </div>
+                <input type="checkbox" id="settings-dark-mode" onchange="toggleDarkModeSetting(this.checked)" style="width: 20px; height: 20px;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Security & Device Backup controls -->
+          <div class="app-card">
+            <strong style="font-size: 0.85rem; display: block; margin-bottom: 12px;"><i class="fas fa-lock"></i> Security & Backup</strong>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <strong style="font-size: 0.85rem;">Biometric Login</strong>
+                  <span style="font-size: 0.7rem; color: var(--text-muted); display: block;">Simulate biometric authentication lock</span>
+                </div>
+                <input type="checkbox" id="settings-biometric" style="width: 20px; height: 20px;">
+              </div>
+              
+              <div style="display: flex; gap: 10px; margin-top: 6px;">
+                <button class="btn btn-secondary" onclick="backupFarmDatabase()" style="flex: 1; padding: 10px 0; font-size: 0.78rem;">
+                  <i class="fas fa-cloud-arrow-up"></i> Backup Data
+                </button>
+                <button class="btn btn-secondary" onclick="clearCacheAndReset()" style="flex: 1; padding: 10px 0; font-size: 0.78rem; color: var(--danger-color); border-color: rgba(211, 47, 47, 0.2);">
+                  <i class="fas fa-trash-can"></i> Reset App
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coming Soon / Extra Platform Features -->
+          <div class="app-card">
+            <strong style="font-size: 0.85rem; display: block; margin-bottom: 12px;"><i class="fas fa-circle-nodes"></i> Coming Soon Features</strong>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+              <span class="coming-soon-badge"><i class="fas fa-satellite"></i> Satellite Map</span>
+              <span class="coming-soon-badge"><i class="fas fa-helicopter-drone"></i> Drone Monitor</span>
+              <span class="coming-soon-badge"><i class="fas fa-droplet-slash"></i> Auto Waterer</span>
+              <span class="coming-soon-badge"><i class="fas fa-wallet"></i> Agri Loan</span>
+              <span class="coming-soon-badge"><i class="fas fa-coins"></i> Carbon Credits</span>
+              <span class="coming-soon-badge"><i class="fas fa-house-chimney-crack"></i> Crop Insurance</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAGE 7: AI DISEASE SCANNER SCREEN -->
+      <div id="screen-scanner-page" class="app-screen">
+        <div class="screen-container">
+          
+          <div class="card-title-row">
+            <span class="card-icon-label" style="font-size: 1.15rem;"><i class="fas fa-camera"></i> AI Disease Scanner</span>
+            <button class="btn btn-secondary" onclick="navigateToScreen('dashboard')" style="width: auto; padding: 4px 8px; font-size: 0.72rem; border-radius: 6px;">Exit</button>
+          </div>
+
+          <!-- Scanner Viewport Container -->
+          <div class="scanner-viewport-container" id="scanner-viewport">
+            <video id="scanner-video-feed" class="scanner-video" autoplay playsinline></video>
+            <div class="scanner-overlay">
+              <div class="target-grid"></div>
+            </div>
+            <!-- Laser sweeping line -->
+            <div class="scan-laser-line"></div>
+          </div>
+
+          <!-- Scanner controls triggers -->
+          <div class="app-card" style="text-align: center;">
+            <div id="scanner-status-text" style="font-weight: 700; font-size: 0.95rem; margin-bottom: 12px;">Ready to Scan Leaf</div>
+            
+            <div id="scanner-progress-bar-container" style="width: 100%; height: 6px; background-color: var(--border-color); border-radius: 10px; margin-bottom: 16px; display: none; overflow: hidden;">
+              <div id="scanner-progress-bar" style="width: 0%; height: 100%; background: var(--accent-gradient); border-radius: 10px; transition: width 0.2s;"></div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+              <button class="btn btn-primary" id="scanner-capture-btn" onclick="triggerDiseaseScan()" style="flex: 1;">
+                <i class="fas fa-camera"></i> Scan Current Leaf
+              </button>
+              <button class="btn btn-secondary" id="scanner-upload-btn" onclick="triggerFilePicker()" style="flex: 0 0 54px; padding: 0;">
+                <i class="fas fa-file-arrow-up"></i>
+              </button>
+              <input type="file" id="scanner-file-input" style="display: none;" accept="image/*" onchange="triggerUploadDiseaseScan(this.files)">
+            </div>
+          </div>
+
+          <!-- Scanner Diagnostic Results Panel -->
+          <div class="app-card" id="scanner-results-card" style="display: none;">
+            <div class="card-title-row">
+              <span class="card-icon-label" style="color: var(--primary-color);"><i class="fas fa-square-poll-horizontal"></i> Diagnostic Report</span>
+              <span class="card-badge badge-warning" id="scan-result-severity">Moderate</span>
+            </div>
+            
+            <h4 id="scan-result-disease-name" style="font-size: 1.05rem; font-weight: 800; margin-bottom: 4px;">Rice Blast</h4>
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 12px;">
+              AI Confidence: <strong id="scan-result-confidence">94%</strong> | Affected: <span id="scan-result-affected">15%</span>
+            </div>
+            
+            <p id="scan-result-description" style="font-size: 0.8rem; line-height: 1.4; color: var(--text-color); margin-bottom: 12px; background-color: var(--bg-color); padding: 8px; border-radius: 6px;">
+              Spindle-shaped lesions on leaves with gray centers and brown borders.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+              <div>
+                <strong style="font-size: 0.8rem; color: var(--primary-color); display: block;"><i class="fas fa-leaf"></i> Organic Solution</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);" id="scan-result-organic">Spray Neem Seed Kernel Extract (5% NSKE).</span>
+              </div>
+              <div>
+                <strong style="font-size: 0.8rem; color: var(--secondary-color); display: block;"><i class="fas fa-prescription-bottle"></i> Chemical Solution</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);" id="scan-result-chemical">Apply Tricyclazole 75% WP @ 120g per acre.</span>
+              </div>
+              <div>
+                <strong style="font-size: 0.8rem; color: var(--primary-color); display: block;"><i class="fas fa-droplet"></i> Irrigation Advice</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);" id="scan-result-water">Maintain thin standing water level.</span>
+              </div>
+              <div>
+                <strong style="font-size: 0.8rem; color: var(--danger-color); display: block;"><i class="fas fa-house-chimney-crack"></i> Isolation Procedure</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);" id="scan-result-isolation">Uproot and burn infected plants.</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Persistent Bottom Navigation Tabs Bar -->
+      <nav class="bottom-nav-bar">
+        <button class="nav-tab-btn active" id="tab-dashboard" onclick="navigateToScreen('dashboard')">
+          <i class="fas fa-house"></i>
+          <span data-translate="dashboard">Dashboard</span>
+        </button>
+        <button class="nav-tab-btn" id="tab-crops" onclick="navigateToScreen('crop-detail-page')">
+          <i class="fas fa-wheat-awn"></i>
+          <span data-translate="crops">Crops</span>
+        </button>
+        <button class="nav-tab-btn" id="tab-ai" onclick="navigateToScreen('ai-page')">
+          <i class="fas fa-brain"></i>
+          <span data-translate="ai_advisor">AI Advisor</span>
+        </button>
+        <button class="nav-tab-btn" id="tab-history" onclick="navigateToScreen('history-page')">
+          <i class="fas fa-clock-rotate-left"></i>
+          <span data-translate="history">History</span>
+        </button>
+      </nav>
+
+    </div>
+
+    <!-- PERSISTENT SOS EMERGENCY OVERLAY HUB -->
+    <div id="emergency-overlay" class="emergency-overlay">
+      <div class="emergency-header">
+        <div style="font-size: 3.5rem; color: white; margin-bottom: 12px; animation: pulseGlow 1.5s infinite;"><i class="fas fa-circle-exclamation"></i></div>
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: white;">AgroShield SOS Emergency</h2>
+        <p style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); margin-top: 4px;">High-Priority Farm Assistance & Offline Advisory</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px; margin: 24px 0;">
+        <div class="app-card" style="background-color: rgba(255, 255, 255, 0.15); border: none; color: white;">
+          <strong style="color: white; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <i class="fas fa-triangle-exclamation"></i> Active Extreme Weather Alert
+          </strong>
+          <p style="font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9);">
+            Severe Heatwave Alert in Anand, Gujarat. Temperatures expected to touch 42°C tomorrow. 
+          </p>
+        </div>
+
+        <!-- Offline emergency guidance steps -->
+        <div class="app-card" style="background-color: rgba(255, 255, 255, 0.15); border: none; color: white;">
+          <strong style="color: white; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <i class="fas fa-shield-halved"></i> Heat Wave Offline Guidelines
+          </strong>
+          <ul style="font-size: 0.78rem; line-height: 1.5; padding-left: 18px; color: rgba(255, 255, 255, 0.9);" id="sos-offline-guides-list">
+            <!-- Loaded via offline.js -->
+          </ul>
+        </div>
+      </div>
+
+      <div class="emergency-contacts-row">
+        <a href="tel:18001801551" class="emergency-contact-card">
+          <div>
+            <strong style="display: block;">Kisan Call Centre (Govt Toll-Free)</strong>
+            <span style="font-size: 0.75rem; opacity: 0.8;">Call agricultural experts immediately</span>
+          </div>
+          <i class="fas fa-phone-flip" style="font-size: 1.4rem;"></i>
+        </a>
+        
+        <button class="btn btn-secondary" onclick="toggleSOSOverlay(false)" style="background-color: white; color: var(--danger-color); font-weight: 800; border: none;">
+          Close Emergency Hub
+        </button>
+      </div>
+    </div>
+
+    <!-- VOICE ASSISTANT MIC MODAL OVERLAY -->
+    <div id="voice-assistant-overlay" class="voice-assistant-overlay">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <strong style="font-size: 1.15rem; color: white;"><i class="fas fa-microphone"></i> AgroShield Voice</strong>
+        <button class="header-btn" onclick="toggleVoiceAssistantOverlay(false)" style="background-color: rgba(255, 255, 255, 0.15); color: white;">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="voice-mic-container">
+        <button class="mic-btn" id="voice-mic-indicator" onclick="startListening()">
+          <i class="fas fa-microphone"></i>
+        </button>
+        <strong id="voice-state-indicator" style="font-size: 1.2rem; margin-top: 24px;">Voice Assistant Ready</strong>
+        <p id="voice-speech-text" style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); margin-top: 8px; text-align: center; max-width: 80%;">
+          Tap microphone and say "Weather", "Scan Crop", or "Dashboard"...
+        </p>
+      </div>
+
+      <div style="text-align: center; font-size: 0.72rem; color: rgba(255, 255, 255, 0.7);">
+        Works in 22 regional Indian languages. Default Wake Phrase: "Hello AgroShield"
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MULTILINGUAL LANGUAGE SELECTION MODAL DIALOG -->
+  <div id="language-select-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 500; justify-content: center; align-items: center; padding: 20px;">
+    <div class="app-card" style="width: 100%; max-width: 380px; max-height: 80%; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0;">
+      <div class="card-title-row" style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+        <span class="card-icon-label" style="font-size: 1.1rem;"><i class="fas fa-globe"></i> App Language</span>
+        <button onclick="closeLanguageSelectModal()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-color);"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px 0;" id="language-options-list">
+        <!-- Loaded via translations.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- REAL-TIME MANDI COMMODITY PRICE MODAL -->
+  <div id="mandi-price-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 500; justify-content: center; align-items: center; padding: 20px;">
+    <div class="app-card" style="width: 100%; max-width: 380px; max-height: 80%; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0;">
+      <div class="card-title-row" style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+        <span class="card-icon-label" style="font-size: 1.1rem;"><i class="fas fa-store"></i> Live Mandi Prices</span>
+        <button onclick="closeMandiModal()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-color);"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div class="form-group" style="padding-top: 10px;">
+        <div style="position: relative;">
+          <input type="text" id="mandi-search-input" class="form-control" placeholder="Search crops or markets..." oninput="filterMandiPricesModal()" style="padding-left: 36px;">
+          <i class="fas fa-search" style="position: absolute; left: 14px; top: 15px; color: var(--text-muted);"></i>
+        </div>
+      </div>
+      <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;" id="mandi-prices-modal-list">
+        <!-- Loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- GOVERNMENT SCHEMES CATALOG MODAL -->
+  <div id="schemes-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 500; justify-content: center; align-items: center; padding: 20px;">
+    <div class="app-card" style="width: 100%; max-width: 380px; max-height: 80%; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0;">
+      <div class="card-title-row" style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+        <span class="card-icon-label" style="font-size: 1.1rem;"><i class="fas fa-clipboard-list"></i> Government Schemes</span>
+        <button onclick="closeSchemesModal()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-color);"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 12px;" id="schemes-modal-list">
+        <!-- Loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript Modules Inclusion -->
+  <script src="translations.js"></script>
+  <script src="device.js"></script>
+  <script src="offline.js"></script>
+  <script src="voice.js"></script>
+  <script src="ai.js"></script>
+  <script src="scanner.js"></script>
+  <script src="charts.js"></script>
+  <!-- Coordinator Master Script -->
+  <script src="app.js"></script>
+
+</body>
+</html>
